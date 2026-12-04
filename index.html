@@ -84,6 +84,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 .chip .ck{font-size:9px;color:var(--sub);white-space:nowrap;letter-spacing:.3px}
 .chip .cv{font-size:14.5px;font-weight:900;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
 .chip.mine .cv{color:#ff8a92}
+.chip.cty{background:rgba(255,120,60,.14);border-color:rgba(255,120,60,.45)}
+.chip.cty .ck{color:#ffa06b}
+.chip.cty .cv{color:#ff8c3a}
 .chip.cAge{background:rgba(90,150,255,.10);border-color:rgba(90,150,255,.28)}
 .chip.cAge .ck{color:#7fa8ff}
 .chip.cAge .cv{color:#a9c6ff}
@@ -456,11 +459,14 @@ function render(){
     const cid = c.id;
     const mine = prov && c.province.includes(prov);
     const nat = c.province.includes("全网");
-    const bd = mine
+    const cty = c.city || "";
+    const bd = cty
+      ? `<span class="bd part">仅${cty}</span>`
+      : mine
       ? `<span class="bd mine">${prov}${c.province.length<=3?'专属':'可发'}</span>`
       : nat ? `<span class="bd nat">全国可发</span>`
       : `<span class="bd part">限${c.province.length}省</span>`;
-    const ship = nat ? "全国"
+    const ship = cty ? `仅${cty}可发` : nat ? "全国"
       : (mine ? (c.province.length<=2 ? c.province.join("、") : prov+"等"+c.province.length+"省")
               : (c.province.length<=2 ? c.province.join("、") : c.province.length+"省"));
     const total = (c.general||0)+(c.direct||0);
@@ -484,7 +490,7 @@ function render(){
         <div><div class="n c">${call}</div><div class="l">通话</div></div>
       </div>
       <div class="info">
-        <div class="chip${mine?' mine':''}"><div class="ck">可发地</div><div class="cv">${ship}</div></div>
+        <div class="chip${cty?' cty':(mine?' mine':'')}"><div class="ck">可发地</div><div class="cv">${ship}</div></div>
         <div class="chip cAge"><div class="ck">年龄要求</div><div class="cv">${c.ageMin}-${c.ageMax}岁</div></div>
         <div class="chip cRe"><div class="ck">首充</div><div class="cv">${c.firstRecharge}</div></div>
       </div>
