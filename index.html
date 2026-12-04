@@ -348,9 +348,22 @@ function locate(){
   if(!navigator.geolocation && !window.fetch){ return done(""); }
   // 优先 IP 定位（无需授权，最快）
   fetch("https://ipwho.is/", {cache:"no-store"}).then(r=>r.json()).then(j=>{
-    if(j && j.country_code === "CN" && j.region){ done(matchProv(j.region + (j.city||""))); }
-    else geoLocate(done);
-  }).catch(()=> geoLocate(done));
+    const p1 = (j && j.country_code === "CN") ? matchProv((j.region||"") + (j.city||"")) : "";
+    if(p1){ return done(p1); }
+    return fetch("https://api.vore.top/api/IPdata", {cache:"no-store"}).then(r=>r.json()).then(k=>{
+      const d = (k && k.ipdata) || {};
+      const p2 = matchProv((d.info1||"") + (d.info2||""));
+      if(p2) return done(p2);
+      return geoLocate(done);
+    });
+  }).catch(()=>{
+    fetch("https://api.vore.top/api/IPdata", {cache:"no-store"}).then(r=>r.json()).then(k=>{
+      const d = (k && k.ipdata) || {};
+      const p2 = matchProv((d.info1||"") + (d.info2||""));
+      if(p2) return done(p2);
+      return geoLocate(done);
+    }).catch(()=> geoLocate(done));
+  });
 }
 
 function geoLocate(done){
@@ -363,9 +376,26 @@ function geoLocate(done){
   }, ()=>done(""), {timeout:12000, maximumAge:600000});
 }
 
+/* 英文/拼音省名 -> 中文（顺序敏感：shaanxi 必须在 shanxi 之前） */
+const PROV_EN = [
+  ["shaanxi","陕西"],["shanxi","山西"],["beijing","北京"],["tianjin","天津"],
+  ["hebei","河北"],["neimenggu","内蒙古"],["inner mongolia","内蒙古"],["liaoning","辽宁"],
+  ["jilin","吉林"],["heilongjiang","黑龙江"],["shanghai","上海"],["jiangsu","江苏"],
+  ["zhejiang","浙江"],["anhui","安徽"],["fujian","福建"],["jiangxi","江西"],
+  ["shandong","山东"],["henan","河南"],["hubei","湖北"],["hunan","湖南"],
+  ["guangdong","广东"],["guangxi","广西"],["hainan","海南"],["chongqing","重庆"],
+  ["sichuan","四川"],["guizhou","贵州"],["yunnan","云南"],["xizang","西藏"],
+  ["tibet","西藏"],["gansu","甘肃"],["qinghai","青海"],["ningxia","宁夏"],["xinjiang","新疆"],
+  ["hongkong",""],["hong kong",""],["macau",""],["taiwan",""]
+];
+
 function matchProv(t){
-  const hit = PROVINCES.find(p=>t.includes(p));
-  return hit || "";
+  if(!t) return "";
+  const hit = PROVINCES.find(p=>String(t).includes(p));
+  if(hit) return hit;
+  const low = String(t).toLowerCase();
+  for(const [k,v] of PROV_EN){ if(low.indexOf(k) >= 0) return v; }
+  return "";
 }
 
 function clearAge(){ document.getElementById("age").value = ""; render(); }
