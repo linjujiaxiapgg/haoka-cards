@@ -168,6 +168,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;heigh
 /* toast */
 .toast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%) translateY(20px);background:rgba(24,27,34,.96);border:1px solid var(--line);color:#e9ecf1;padding:12px 18px;border-radius:12px;font-size:11.5px;line-height:1.5;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:86%;text-align:center}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+/* 手机筛选折叠条：桌面端始终隐藏 */
+.foldBar{display:none}
 /* ===================== 手机适配层（≤600px 生效，桌面端不受影响） ===================== */
 @media (max-width:600px){
 html,body{-webkit-text-size-adjust:100%}
